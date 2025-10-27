@@ -1190,44 +1190,28 @@ class Pattern:
         meas_commands : list of command
             list of measurement ('M') commands
         """
-        prepared = self.input_nodes
-        measured = []
-        new = []
-        for cmd in meas_commands:
-            node = cmd[1]
-            if node not in prepared:
-                new.append(["N", node])
-                prepared.append(node)
-            node_list = self.connected_nodes(node, measured)
-            for add_node in node_list:
-                if add_node not in prepared:
-                    new.append(["N", add_node])
-                    prepared.append(add_node)
-                new.append(["E", (node, add_node)])
-            new.append(cmd)
-            measured.append(node)
-
-        # add isolated nodes
-        for cmd in self.__seq:
-            if cmd[0] == "N":
-                if not cmd[1] in prepared:
-                    new.append(["N", cmd[1]])
-        for cmd in self.__seq:
-            if cmd[0] == "E":
-                if cmd[1][0] in self.output_nodes:
-                    if cmd[1][1] in self.output_nodes:
-                        new.append(cmd)
-
-        # add Clifford nodes
-        for cmd in self.__seq:
-            if cmd[0] == "C":
-                new.append(cmd)
-
-        # add corrections
-        c_list = self.correction_commands()
-        new.extend(c_list)
-
-        self.__seq = new
+        # Find the positions of all measurement commands and remove them
+        meas_indices = []
+        for i, cmd in enumerate(self.__seq):
+            if cmd[0] == "M":
+                meas_indices.append(i)
+    
+        # Remove measurement commands from the sequence (in reverse order to maintain indices)
+        for i in reversed(meas_indices):
+            self.__seq.pop(i)
+    
+        # Find the insertion point for measurement commands
+        # In a standardized pattern, measurements come after N and E commands
+        insert_pos = 0
+        for i, cmd in enumerate(self.__seq):
+            if cmd[0] in ["N", "E"]:
+                insert_pos = i + 1
+            else:
+                break
+    
+        # Insert the reordered measurement commands
+        for i, meas_cmd in enumerate(meas_commands):
+            self.__seq.insert(insert_pos + i, meas_cmd)
 
     def max_space(self):
         """The maximum number of nodes that must be present in the graph (graph space) during the execution of the pattern.
