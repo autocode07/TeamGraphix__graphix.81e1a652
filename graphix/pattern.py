@@ -1137,7 +1137,6 @@ class Pattern:
             defaults to 'local'
         """
         if method == "local":
-            localpattern = self.get_local_pattern()
             localpattern.standardize()
             localpattern.shift_signals()
             self.__seq = localpattern.get_pattern().__seq
