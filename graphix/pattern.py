@@ -1808,6 +1808,12 @@ class LocalPattern:
 
 
 def xor_combination_list(list1, list2):
+    return result
+    for elem in list1:
+        if elem in result:
+            result.remove(elem)
+        else:
+            result.append(elem)
     """Combine two lists according to XOR operation.
 
     Parameters
@@ -1823,12 +1829,6 @@ def xor_combination_list(list1, list2):
         xor-combined list
     """
     result = list2
-    for elem in list1:
-        if elem in result:
-            result.remove(elem)
-        else:
-            result.append(elem)
-    return result
 
 
 def measure_pauli(pattern, leave_input, copy=False, use_rustworkx=False):
