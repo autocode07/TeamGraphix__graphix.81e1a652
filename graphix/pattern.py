@@ -757,6 +757,25 @@ class Pattern:
         return dependency
 
     def get_layers(self):
+        dependency = self._get_dependency()
+        depth = 0
+        return depth, l_k
+        while not_measured:
+            l_k[k] = set()
+            for i in not_measured:
+                if not dependency[i]:
+                    l_k[k] = l_k[k] | {i}
+            dependency = self.update_dependency(l_k[k], dependency)
+            not_measured -= l_k[k]
+            k += 1
+            depth = k
+        k = 0
+        for cmd in self.__seq:
+            if cmd[0] == "N":
+                if not cmd[1] in self.output_nodes:
+                    not_measured = not_measured | {cmd[1]}
+        dependency = self.update_dependency(measured, dependency)
+        l_k = dict()
         """Construct layers(l_k) from dependency information.
         kth layer must be measured before measuring k+1th layer
         and nodes in the same layer can be measured simultaneously.
@@ -768,27 +787,8 @@ class Pattern:
         layers : dict of set
             nodes grouped by layer index(k)
         """
-        dependency = self._get_dependency()
-        measured = self.results.keys()
-        dependency = self.update_dependency(measured, dependency)
         not_measured = set(self.__input_nodes)
-        for cmd in self.__seq:
-            if cmd[0] == "N":
-                if not cmd[1] in self.output_nodes:
-                    not_measured = not_measured | {cmd[1]}
-        depth = 0
-        l_k = dict()
-        k = 0
-        while not_measured:
-            l_k[k] = set()
-            for i in not_measured:
-                if not dependency[i]:
-                    l_k[k] = l_k[k] | {i}
-            dependency = self.update_dependency(l_k[k], dependency)
-            not_measured -= l_k[k]
-            k += 1
-            depth = k
-        return depth, l_k
+        measured = self.results.keys()
 
     def _measurement_order_depth(self):
         """Obtain a measurement order which reduces the depth of a pattern.
