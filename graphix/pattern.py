@@ -1729,26 +1729,6 @@ class LocalPattern:
             for dependent_node in dependent_node_dicts["Z"]:
                 self.signal_destination[dependent_node]["Z"] |= {index}
 
-    def shift_signals(self):
-        """Shift signals to the back based on signal destinations."""
-        self.collect_signal_destination()
-        for node_index in self.morder + self.output_nodes:
-            signal = self.nodes[node_index].Mprop[3]
-            self.nodes[node_index].Mprop[3] = []
-            for signal_label, destinated_nodes in self.signal_destination[node_index].items():
-                for destinated_node in destinated_nodes:
-                    node = self.nodes[destinated_node]
-                    if signal_label == "Ms":
-                        node.Mprop[2] += signal
-                    elif signal_label == "Mt":
-                        node.Mprop[3] += signal
-                    elif signal_label == "X":
-                        node.Xsignal += signal
-                    elif signal_label == "Z":
-                        node.Zsignal += signal
-                    else:
-                        raise ValueError(f"Invalid signal label: {signal_label}")
-
     def get_graph(self):
         """Get a graph from a local pattern
 
