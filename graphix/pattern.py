@@ -211,9 +211,9 @@ class Pattern:
             show only specified commands, e.g. ['M', 'X', 'Z']
         """
         if len(self.__seq) < lim:
-            nmax = len(self.__seq)
-        else:
             nmax = lim
+        else:
+            nmax = len(self.__seq)
         if filter is None:
             filter = ["N", "E", "M", "X", "Z", "C"]
         count = 0
