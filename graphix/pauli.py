@@ -144,20 +144,14 @@ class Plane(enum.Enum):
             return Axis.Z  # former convention was X
 
     @property
-    def sin(self) -> Axis:
-        # match self:
-        #     case Plane.XY:
-        #         return Axis.Y
-        #     case Plane.YZ:
-        #         return Axis.Y  # former convention was Z
-        #     case Plane.XZ:
-        #         return Axis.X  # former convention was Z
+    @property
+    def cos(self) -> Axis:
         if self == Plane.XY:
-            return Axis.Y
+            return Axis.X
         elif self == Plane.YZ:
-            return Axis.Y  # former convention was Z
+            return Axis.Z  # former convention was Y
         elif self == Plane.XZ:
-            return Axis.X  # former convention was Z
+            return Axis.Z  # former convention was X
 
     def polar(self, angle: float) -> typing.Tuple[float, float, float]:
         result = [0, 0, 0]
