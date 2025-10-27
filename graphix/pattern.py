@@ -411,9 +411,9 @@ class Pattern:
                 elif self.__seq[target + 1][0] == "M":
                     self._commute_MS(target)
                 elif self.__seq[target + 1][0] == "S":
-                    self._commute_SS(target)
-                else:
                     self._commute_with_following(target)
+                else:
+                    self._commute_SS(target)
                 target += 1
         else:
             raise ValueError("Invalid method")
