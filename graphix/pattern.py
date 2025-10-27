@@ -1669,23 +1669,6 @@ class LocalPattern:
     stored separately for each nodes, and for each kind of signal(Ms, Mt, X, Z).
     """
 
-    def __init__(self, nodes=dict(), input_nodes=[], output_nodes=[], morder=[]):
-        """
-        Parameters
-        ----------
-        nodes : dict
-            dict of command decorated nodes. defaults to an empty dict.
-        output_nodes : list, optional
-            list of output node indices. defaults to [].
-        morder : list, optional
-            list of node indices in a measurement order. defaults to [].
-        """
-        self.nodes = nodes  # dict of Pattern.CommandNode
-        self.input_nodes = input_nodes
-        self.output_nodes = output_nodes
-        self.morder = morder
-        self.signal_destination = {i: {"Ms": set(), "Mt": set(), "X": set(), "Z": set()} for i in self.nodes.keys()}
-
     def is_standard(self):
         """Check whether the local pattern is standardized or not
 
@@ -1698,36 +1681,6 @@ class LocalPattern:
         for node in self.nodes.values():
             standardized &= node.is_standard()
         return standardized
-
-    def Xshift(self):
-        """Move X to the back of the pattern"""
-        for index, node in self.nodes.items():
-            EXcomutation = node.commute_X()
-            for target_index, signal in EXcomutation.items():
-                self.nodes[target_index]._add_Z(index, signal)
-
-    def Zshift(self):
-        """Move Z to the back of the pattern. This method can be executed separately"""
-        for node in self.nodes.values():
-            node.commute_Z()
-
-    def standardize(self):
-        """Standardize pattern. In this structure, it is enough to move all byproduct corrections to the back"""
-        self.Xshift()
-        self.Zshift()
-
-    def collect_signal_destination(self):
-        """Calculate signal destinations by considering dependencies of each node."""
-        for index, node in self.nodes.items():
-            dependent_node_dicts = node.get_signal_destination_dict()
-            for dependent_node in dependent_node_dicts["Ms"]:
-                self.signal_destination[dependent_node]["Ms"] |= {index}
-            for dependent_node in dependent_node_dicts["Mt"]:
-                self.signal_destination[dependent_node]["Mt"] |= {index}
-            for dependent_node in dependent_node_dicts["X"]:
-                self.signal_destination[dependent_node]["X"] |= {index}
-            for dependent_node in dependent_node_dicts["Z"]:
-                self.signal_destination[dependent_node]["Z"] |= {index}
 
     def shift_signals(self):
         """Shift signals to the back based on signal destinations."""
@@ -1748,26 +1701,6 @@ class LocalPattern:
                         node.Zsignal += signal
                     else:
                         raise ValueError(f"Invalid signal label: {signal_label}")
-
-    def get_graph(self):
-        """Get a graph from a local pattern
-
-        Returns
-        -------
-        nodes : list
-            list of node indices
-        edges : list
-            list of edges
-        """
-        nodes = []
-        edges = []
-        for index, node in self.nodes.items():
-            nodes.append(index)
-            for cmd in node.seq:
-                if cmd >= 0:
-                    if index > cmd:
-                        edges.append((cmd, index))
-        return nodes, edges
 
     def get_pattern(self):
         """Convert a local pattern into a corresponding global pattern. Currently, only standardized pattern is supported.
@@ -1805,6 +1738,73 @@ class LocalPattern:
                 pattern.results[node.index] = node.result
         pattern.replace(Nseq + Eseq + Mseq + Xseq + Zseq + Cseq)
         return pattern
+
+    def get_graph(self):
+        """Get a graph from a local pattern
+
+        Returns
+        -------
+        nodes : list
+            list of node indices
+        edges : list
+            list of edges
+        """
+        nodes = []
+        edges = []
+        for index, node in self.nodes.items():
+            nodes.append(index)
+            for cmd in node.seq:
+                if cmd >= 0:
+                    if index > cmd:
+                        edges.append((cmd, index))
+        return nodes, edges
+
+    def Zshift(self):
+        """Move Z to the back of the pattern. This method can be executed separately"""
+        for node in self.nodes.values():
+            node.commute_Z()
+
+    def __init__(self, nodes=dict(), input_nodes=[], output_nodes=[], morder=[]):
+        """
+        Parameters
+        ----------
+        nodes : dict
+            dict of command decorated nodes. defaults to an empty dict.
+        output_nodes : list, optional
+            list of output node indices. defaults to [].
+        morder : list, optional
+            list of node indices in a measurement order. defaults to [].
+        """
+        self.nodes = nodes  # dict of Pattern.CommandNode
+        self.input_nodes = input_nodes
+        self.output_nodes = output_nodes
+        self.morder = morder
+        self.signal_destination = {i: {"Ms": set(), "Mt": set(), "X": set(), "Z": set()} for i in self.nodes.keys()}
+
+    def collect_signal_destination(self):
+        """Calculate signal destinations by considering dependencies of each node."""
+        for index, node in self.nodes.items():
+            dependent_node_dicts = node.get_signal_destination_dict()
+            for dependent_node in dependent_node_dicts["Ms"]:
+                self.signal_destination[dependent_node]["Ms"] |= {index}
+            for dependent_node in dependent_node_dicts["Mt"]:
+                self.signal_destination[dependent_node]["Mt"] |= {index}
+            for dependent_node in dependent_node_dicts["X"]:
+                self.signal_destination[dependent_node]["X"] |= {index}
+            for dependent_node in dependent_node_dicts["Z"]:
+                self.signal_destination[dependent_node]["Z"] |= {index}
+
+    def standardize(self):
+        """Standardize pattern. In this structure, it is enough to move all byproduct corrections to the back"""
+        self.Xshift()
+        self.Zshift()
+
+    def Xshift(self):
+        """Move X to the back of the pattern"""
+        for index, node in self.nodes.items():
+            EXcomutation = node.commute_X()
+            for target_index, signal in EXcomutation.items():
+                self.nodes[target_index]._add_Z(index, signal)
 
 
 def xor_combination_list(list1, list2):
