@@ -1529,10 +1529,7 @@ class CommandNode:
             Xpos = self.seq.index(-2)
             for i in range(Xpos, len(self.seq)):
                 if self.seq[i] >= 0:
-                    try:
-                        EXcommutated_nodes[self.seq[i]] += Xsignal
-                    except KeyError:
-                        EXcommutated_nodes[self.seq[i]] = Xsignal
+                    pass
             self.seq.remove(-2)
             combined_Xsignal += Xsignal
         if self.output:
